@@ -598,6 +598,15 @@ config SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR
 	  Address on the MMC to load U-Boot from, when the MMC is being used
 	  in raw mode. Units: MMC sectors (1 sector = 512 bytes).
 
+config SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR_BACKUP
+	hex "Backup address on the MMC to load U-Boot from"
+	depends on SYS_MMCSD_RAW_MODE_U_BOOT_USE_SECTOR && SPL_LOAD_FIT
+	default 0
+	help
+	  If loading the primary FIT fails, retry at this absolute sector
+	  on the same MMC hardware partition before trying another device.
+	  Set to zero to disable the backup slot.
+
 config SYS_MMCSD_RAW_MODE_U_BOOT_DATA_PART_OFFSET
 	hex "U-Boot main hardware partition image offset"
 	depends on SYS_MMCSD_RAW_MODE_U_BOOT_USE_SECTOR

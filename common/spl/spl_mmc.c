@@ -404,9 +404,21 @@ int spl_mmc_load(struct spl_image_info *spl_image,
 			return 0;
 #endif
 #ifdef CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_USE_SECTOR
+#if CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR_BACKUP
+		struct spl_image_info initial = *spl_image;
+#endif
 		ret = mmc_load_image_raw_sector(spl_image, bootdev, mmc,
 						raw_sect +
 						spl_mmc_raw_uboot_offset(part));
+#if CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR_BACKUP
+		if (ret) {
+			/* A failed FIT load may have filled part of spl_image. */
+			*spl_image = initial;
+			puts("SPL: trying backup MMC FIT\n");
+			ret = mmc_load_image_raw_sector(spl_image, bootdev, mmc,
+				CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR_BACKUP);
+		}
+#endif
 		if (!ret)
 			return 0;
 #endif
