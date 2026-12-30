@@ -1024,12 +1024,8 @@ int image_locate_script(void *buf, int size, const char *fit_uname,
 				return 1;
 			}
 
-			/*
-			 * scripts are just multi-image files with one
-			 * component, so seek past the zero-terminated sequence
-			 * of image lengths to get to the actual image data
-			 */
-			while (*data++);
+			/* Skip the component lengths and their terminator. */
+			data += image_multi_count(hdr) + 1;
 		}
 		break;
 	case IMAGE_FORMAT_FIT:

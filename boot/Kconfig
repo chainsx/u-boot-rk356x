@@ -1017,6 +1017,15 @@ config LEGACY_IMAGE_FORMAT
 	  loaded. If a board needs the legacy image format support in this
 	  case, enable it here.
 
+config FIREFLY_LEGACY_SCRIPT
+	bool "Support Firefly legacy boot scripts"
+	depends on LEGACY_IMAGE_FORMAT
+	help
+	  Firefly 2017.09 uses an all-ones terminator instead of zero for
+	  the component lengths in boot.scr. Accept both encodings and
+	  generate compatible scripts with this board's mkimage so that
+	  updating /boot does not require rewriting a resident loader.
+
 config MEASURED_BOOT
 	bool "Measure boot images and configuration when booting without EFI"
 	depends on HASH && TPM_V2

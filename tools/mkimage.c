@@ -669,6 +669,9 @@ int main(int argc, char **argv)
 						exit (EXIT_FAILURE);
 					}
 					size = cpu_to_uimage (sbuf.st_size);
+				} else if (IS_ENABLED(CONFIG_FIREFLY_LEGACY_SCRIPT) &&
+					   params.type == IH_TYPE_SCRIPT) {
+					size = ~0U;
 				} else {
 					size = 0;
 				}

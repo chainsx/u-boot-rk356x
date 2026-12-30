@@ -280,8 +280,12 @@ ulong image_multi_count(const struct legacy_img_hdr *hdr)
 	size = (uint32_t *)image_get_data(hdr);
 
 	/* count non empty slots */
-	for (i = 0; size[i]; ++i)
+	for (i = 0; size[i]; ++i) {
+		if (IS_ENABLED(CONFIG_FIREFLY_LEGACY_SCRIPT) &&
+		    image_check_type(hdr, IH_TYPE_SCRIPT) && size[i] == ~0U)
+			break;
 		count++;
+	}
 
 	return count;
 }
