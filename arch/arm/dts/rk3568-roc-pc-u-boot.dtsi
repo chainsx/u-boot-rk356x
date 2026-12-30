@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "rk356x-u-boot.dtsi"
+
+&gpio0 {
+	bootph-pre-ram;
+};
+
+&sdhci {
+	cap-mmc-highspeed;
+	mmc-hs200-1_8v;
+};
+
+/* rkbin's RK3568 BL32 is a raw binary, not an ELF or OP-TEE v1 image. */
+&fit_template {
+	images {
+		/delete-node/ @tee-SEQ;
+
+		optee {
+			description = "Rockchip OP-TEE";
+			type = "tee";
+			os = "tee";
+			arch = "arm64";
+			compression = "none";
+			load = <0x08400000>;
+			entry = <0x08400000>;
+
+			tee-os {
+			};
+
+			hash {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		@config-SEQ {
+			fit,firmware = "atf-1", "u-boot", "optee";
+		};
+	};
+};
+
+/* Leave the first 64 sectors of the disk to the GPT and Rockchip ROM. */
+&binman {
+	simple-bin {
+		fit-backup {
+			type = "fit";
+			insert-template = <&fit_template>;
+			offset = <(CONFIG_SPL_PAD_TO +
+				   (CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR_BACKUP -
+				    CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_SECTOR) * 512)>;
+		};
+	};
+};
